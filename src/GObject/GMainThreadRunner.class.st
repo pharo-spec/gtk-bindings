@@ -1,13 +1,13 @@
 Class {
-	#name : 'GtkMainThreadRunner',
-	#superclass : 'TFGILMainThreadRunner',
-	#category : 'Gtk-App-Experimental',
-	#package : 'Gtk',
-	#tag : 'App-Experimental'
+	#name : 'GMainThreadRunner',
+	#superclass : 'TFMainThreadRunner',
+	#category : 'GObject-Base',
+	#package : 'GObject',
+	#tag : 'Base'
 }
 
 { #category : 'executing' }
-GtkMainThreadRunner >> invokeFunction: function withArguments: aCollection [
+GMainThreadRunner >> invokeFunction: function withArguments: aCollection [
 
 	logger trace: function functionName.
 	

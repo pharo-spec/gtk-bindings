@@ -139,7 +139,7 @@ GtkApplicationEngine >> install [
 GtkApplicationEngine >> installGClasses [
 
 	TFProcessLocalWorker 
-		use: GtkMainThreadRunner uniqueInstance
+		use: GMainThreadRunner uniqueInstance
 		during: [ 
 			(GTClass users flatCollect: #withAllSubclasses) 
 				reject: [ :each | each isTrait or: [ each isAbstract ] ]
@@ -156,7 +156,7 @@ GtkApplicationEngine >> isActive [
 GtkApplicationEngine >> maybeInstallGILWorkerDetachPollFunction [
 	| runner gPoll |
 
-	runner := GtkMainThreadRunner uniqueInstance.
+	runner := GMainThreadRunner uniqueInstance.
 	runner isGILWorker ifFalse: [ ^ self ].
 	
 	runner callbackDetachPolicy: #hybrid.
