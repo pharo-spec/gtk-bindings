@@ -144,6 +144,18 @@ PangoAttribute class >> newItalic [
 ]
 
 { #category : 'instance creation' }
+PangoAttribute class >> newStrikethrough [
+	
+	^ self newStrikethrough: false
+]
+
+{ #category : 'instance creation' }
+PangoAttribute class >> newStrikethrough: aBoolean [ 
+
+	^ (self strikethroughNew: aBoolean) initialize
+]
+
+{ #category : 'instance creation' }
 PangoAttribute class >> newStyle: style [
 	"
 PANGO_STYLE_NORMAL, The font is upright. 0
@@ -184,6 +196,12 @@ PANGO_WEIGHT_HEAVY, The heavy weight (= 900)
 PANGO_WEIGHT_ULTRAHEAVY, The ultraheavy weight (= 1000) Since: 1.24"
 
 	^ (self weightNew: weight) initialize
+]
+
+{ #category : 'private' }
+PangoAttribute class >> strikethroughNew: strikethrough [
+
+	^ self ffiCall: #(PangoAttribute* pango_attr_strikethrough_new (gboolean strikethrough))
 ]
 
 { #category : 'private' }
