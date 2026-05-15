@@ -26,6 +26,12 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'deferring - gtk' }
+GRunLoop class >> asyncDefer: aBlock [ 
+
+	^ self current asyncDefer: aBlock
+]
+
 { #category : 'accessing' }
 GRunLoop class >> current [
 
@@ -58,6 +64,12 @@ GRunLoop class >> enterSystem: aBlock [
 GRunLoop class >> forceDefer: aBlock [
 
 	^ self current forceDefer: aBlock
+]
+
+{ #category : 'deferring - gtk' }
+GRunLoop >> asyncDefer: aBlock [
+
+	aBlock fork
 ]
 
 { #category : 'accessing' }

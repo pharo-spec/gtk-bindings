@@ -94,7 +94,8 @@ GdkSimulatedKeyEvent >> initializeKeyVal: keyValNumber keyCode: keyCodeNumber st
 	self initialize.
 	keyVal := keyValNumber.
 	keyCode := keyCodeNumber.
-	state := stateNumber
+	state := stateNumber.
+	unicodeValue := GdkKeyEvent keyValToUnicode: keyVal
 ]
 
 { #category : 'testing' }

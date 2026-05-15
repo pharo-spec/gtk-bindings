@@ -15,6 +15,12 @@ Class {
 	#tag : 'Application'
 }
 
+{ #category : 'deferring - gtk' }
+GtkRunLoop >> asyncDefer: aBlock [
+
+	GQueueIdle uniqueInstance idleAdd: aBlock
+]
+
 { #category : 'accessing' }
 GtkRunLoop >> callbackEnter [
 
@@ -57,7 +63,7 @@ GtkRunLoop >> cleanUpQueue [
 { #category : 'deferring - gtk' }
 GtkRunLoop >> defer: aBlock [
 
-	^ self isInCallback
+	^ self shouldExecuteDirectly
 		ifTrue: [ aBlock value ]
 		ifFalse: [ self forceDefer: aBlock ]
 ]
@@ -74,17 +80,19 @@ GtkRunLoop >> enterSystem: aBlock [
 GtkRunLoop >> forceDefer: aBlock [
 	| sem result |
 
+	self shouldExecuteDirectly ifTrue: [ ^ aBlock value ].
+	
 	callerProcess := Processor activeProcess.
 	sem := Semaphore new.
-	mutex critical: [ 
+	mutex critical: [
 		GQueueIdle uniqueInstance idleAdd: [
 			result := [
-				aBlock 
-					on: Exception 
-					fork: [ :e | 
+				aBlock
+					on: Exception
+					fork: [ :e |
 						logger error: e.
-						e pass ] ] 
-				ensure: [ 
+						e pass ] ]
+				ensure: [
 					sem signal ] ] ].
 	sem wait.
 	callerProcess := nil.
@@ -147,6 +155,14 @@ GtkRunLoop >> preInstallRunLoop [
 	self cleanUpQueue.
 	self cleanUpFinalizationRegistry.
 	self cleanUpOldProcesses
+]
+
+{ #category : 'callback' }
+GtkRunLoop >> shouldExecuteDirectly [
+
+	^ self isInCallback
+		or: [ self naturalRunner isInGILWorkerContext
+		or: [ 	GQueueIdle uniqueInstance isProcessingQueue ] ]
 ]
 
 { #category : 'private - installing' }
