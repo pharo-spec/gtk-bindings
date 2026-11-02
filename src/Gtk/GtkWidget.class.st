@@ -992,6 +992,19 @@ GtkWidget >> ffiLibraryName [
 	^ self class ffiLibraryName
 ]
 
+{ #category : 'accessing - parent' }
+GtkWidget >> findParentSuchAs: aBlock [
+	| concreteParent |
+
+	concreteParent := self parent asConcreteType.
+	^ (aBlock value: concreteParent)
+		ifTrue: [ concreteParent ]
+		ifFalse: [
+			concreteParent isRoot 
+				ifTrue: [ nil ]
+				ifFalse: [ concreteParent findParentSuchAs: aBlock ] ]
+]
+
 { #category : 'accessing - children' }
 GtkWidget >> firstChild [
 
@@ -1188,6 +1201,18 @@ GtkWidget >> hasCssClass: css_class [
 	^ self ffiCall: #(gboolean gtk_widget_has_css_class (self, const char* css_class))
 ]
 
+{ #category : 'testing' }
+GtkWidget >> hasTooltip [
+
+	self ffiCall: #(gboolean gtk_widget_get_has_tooltip (self))
+]
+
+{ #category : 'accessing' }
+GtkWidget >> hasTooltip: has_tooltip [
+
+	self ffiCall: #(void gtk_widget_set_has_tooltip (self, gboolean has_tooltip))
+]
+
 { #category : 'geometry' }
 GtkWidget >> height [
 
@@ -1265,6 +1290,16 @@ GtkWidget >> isFocusable [
 GtkWidget >> isHExpand [
 
 	self ffiCall: #(gboolean gtk_widget_get_hexpand (self))
+]
+
+{ #category : 'testing' }
+GtkWidget >> isRoot [
+	"this is just true in the case of GtkWindow, but I want to be able to ask like that"
+	| root |
+
+	root := self root.
+	^ root isNullOrNil not 
+		and: [ self getHandle = root getHandle ]
 ]
 
 { #category : 'testing' }
@@ -1410,19 +1445,19 @@ GtkWidget >> pangoContext [
 	^ self ffiCall: #(PangoContext *gtk_widget_get_pango_context (self))
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - parent' }
 GtkWidget >> parent [
 
 	^ self ffiCall: #(GtkWidget* gtk_widget_get_parent (self))
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - parent' }
 GtkWidget >> parent: parent [
 
 	self ffiCall: #(void gtk_widget_set_parent (self, GtkWidget* parent))
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - parent' }
 GtkWidget >> parentWindow [ 
 	| windowHandle |
 	
@@ -1502,8 +1537,7 @@ GtkWidget >> removeActionGroupNamed: aName [
 
 	group := self actionGroups removeKey: aName ifAbsent: [ ^ self ].
 	group removeAll.
-	self basicRemoveActionGroup: aName.
-	
+	self basicRemoveActionGroup: aName
 ]
 
 { #category : 'accessing - actions' }
@@ -1599,12 +1633,6 @@ GtkWidget >> setCursorFromName: aName [
 	self ffiCall: #(void gtk_widget_set_cursor_from_name (self, const char* aName))
 ]
 
-{ #category : 'accessing' }
-GtkWidget >> setSizeRequestWidth: width height: height [
-	
-	self ffiCall: #(void gtk_widget_set_size_request #(self, gint width, gint height))
-]
-
 { #category : 'private' }
 GtkWidget >> setTooltipText: text [
 
@@ -1649,7 +1677,8 @@ GtkWidget >> sizeRequest: aPoint [
 
 { #category : 'private' }
 GtkWidget >> sizeRequestWidth: width height: height [
-	^ self ffiCall: #(void gtk_widget_set_size_request ( self, gint width, gint height ) )
+
+	^ self ffiCall: #(void gtk_widget_set_size_request(self, gint width, gint height ))
 ]
 
 { #category : 'style' }
@@ -1708,7 +1737,7 @@ GtkWidget >> translateCoordinatesTo: dest_widget x: src_x y: src_y toX: dest_x t
  		void *dest_y))
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - parent' }
 GtkWidget >> unparent [
 
 	^ self ffiCall: #(void gtk_widget_unparent (self))
@@ -1809,6 +1838,16 @@ GtkWidget >> withAllChildrenDo: aBlock [
 	aBlock cull: self
 ]
 
+{ #category : 'accessing - parent' }
+GtkWidget >> withAllConcreteParents [
+
+	self isRoot ifFalse: [ 
+		self parent isNullOrNil
+			ifFalse: [ ^ self parent withAllConcreteParents, { self asConcreteType } ] ].
+		
+	^ { self asConcreteType }
+]
+
 { #category : 'accessing - children' }
 GtkWidget >> withAllConcreteWidgetChildren [
 	"answer this widget with all its children, trying to map them to its concrete type"
@@ -1816,6 +1855,15 @@ GtkWidget >> withAllConcreteWidgetChildren [
 	^ self widgetChildren 
 		inject: { self asConcreteType } 
 		into: [ :all :each | all, each withAllConcreteWidgetChildren ]
+]
+
+{ #category : 'accessing - parent' }
+GtkWidget >> withAllParents [
+	self isRoot ifFalse: [ 
+		self parent isNullOrNil
+			ifFalse: [ ^ self parent withAllParents, { self } ] ].
+		
+	^ { self }
 ]
 
 { #category : 'accessing - children' }

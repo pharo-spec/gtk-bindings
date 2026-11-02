@@ -1,5 +1,6 @@
 "
-[https://developer.gnome.org/gio/stable/GApplication.html](https://developer.gnome.org/gio/stable/GApplication.html)
+https://docs.gtk.org/gio/class.Application.html
+
 "
 Class {
 	#name : 'GApplication',
@@ -9,8 +10,8 @@ Class {
 	#pools : [
 		'GApplicationFlags'
 	],
-	#category : 'Gdk-Application',
-	#package : 'Gdk',
+	#category : 'GLib-IO-Application',
+	#package : 'GLib-IO',
 	#tag : 'Application'
 }
 

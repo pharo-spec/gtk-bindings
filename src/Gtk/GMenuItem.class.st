@@ -4,8 +4,8 @@ https://docs.gtk.org/gio/class.MenuItem.html
 Class {
 	#name : 'GMenuItem',
 	#superclass : 'GObject',
-	#traits : 'GdkTLibrary',
-	#classTraits : 'GdkTLibrary classTrait',
+	#traits : 'GLibIOTLibrary',
+	#classTraits : 'GLibIOTLibrary classTrait',
 	#category : 'Gtk-Widget-Menu',
 	#package : 'Gtk',
 	#tag : 'Widget-Menu'
@@ -67,6 +67,15 @@ GMenuItem class >> newLabel: aString section: aSection [
 GMenuItem >> accel: aString [
 
 	self attributeAt: 'accel' put: aString
+]
+
+{ #category : 'accessing' }
+GMenuItem >> action: action withTargetValue: target_value [
+
+	self ffiCall: #(void g_menu_item_set_action_and_target_value (
+  		self,
+  		const gchar* action,
+  		GVariant* target_value))
 ]
 
 { #category : 'accessing' }

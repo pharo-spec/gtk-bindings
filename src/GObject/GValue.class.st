@@ -1,7 +1,6 @@
 "
 GValue 
-
-https://developer.gnome.org/gobject/stable/gobject-Generic-values.html#GValue
+https://docs.gtk.org/gobject/struct.Value.html
 "
 Class {
 	#name : 'GValue',
@@ -90,6 +89,20 @@ GValue class >> newInt: aNumber [
 ]
 
 { #category : 'instance creation' }
+GValue class >> newObject [
+
+	^ self new initObject
+]
+
+{ #category : 'instance creation' }
+GValue class >> newObject: aGObject [
+
+	^ self new 
+		initObject;
+		setObject: aGObject
+]
+
+{ #category : 'instance creation' }
 GValue class >> newPointer [
 
 	^ self new initPointer
@@ -101,6 +114,20 @@ GValue class >> newPointer: aPointer [
 	^ self new 
 		initPointer;
 		setPointer: aPointer
+]
+
+{ #category : 'instance creation' }
+GValue class >> newRGBA [
+
+	^ self new initRGBA
+]
+
+{ #category : 'instance creation' }
+GValue class >> newRGBA: aRGBA [
+
+	^ self new 
+		initRGBA;
+		setBoxed: aRGBA
 ]
 
 { #category : 'instance creation' }
@@ -160,6 +187,12 @@ GValue >> getBoolean [
 ]
 
 { #category : 'accessing' }
+GValue >> getBoxed [
+
+	self ffiCall: #(gpointer g_value_get_boxed (self))
+]
+
+{ #category : 'accessing' }
 GValue >> getDouble [
 
 	^ self ffiCall: #(gdouble g_value_get_double(self))
@@ -190,9 +223,21 @@ GValue >> getObject [
 ]
 
 { #category : 'accessing' }
+GValue >> getPointer [
+
+	^ self ffiCall: #(gpointer g_value_get_pointer (self))
+]
+
+{ #category : 'accessing' }
 GValue >> getString [
 
 	^ self ffiCall: #(gchar* g_value_get_string  (self))
+]
+
+{ #category : 'accessing' }
+GValue >> getVariant [
+
+	^ self ffiCall: #(GVariant* g_value_get_variant (self))
 ]
 
 { #category : 'initialization' }
@@ -226,9 +271,21 @@ GValue >> initInt64 [
 ]
 
 { #category : 'initialization' }
+GValue >> initObject [
+
+	self init: G_TYPE_OBJECT
+]
+
+{ #category : 'initialization' }
 GValue >> initPointer [
 
 	self init: G_TYPE_POINTER
+]
+
+{ #category : 'initialization' }
+GValue >> initRGBA [
+
+	self init: GdkRGBA gType
 ]
 
 { #category : 'initialization' }
@@ -237,10 +294,22 @@ GValue >> initString [
 	self init: G_TYPE_STRING
 ]
 
+{ #category : 'initialization' }
+GValue >> initVariant [
+
+	self init: GVariant gType
+]
+
 { #category : 'accessing' }
 GValue >> setBoolean: v_boolean [ 
 
 	^ self ffiCall: #(void g_value_set_boolean (self, Boolean v_boolean))
+]
+
+{ #category : 'accessing' }
+GValue >> setBoxed: v_boxed [
+
+	self ffiCall: #(void g_value_set_boxed (self, gpointer v_boxed))
 ]
 
 { #category : 'accessing' }
@@ -274,9 +343,9 @@ GValue >> setLong: v_long [
 ]
 
 { #category : 'accessing' }
-GValue >> setObject: v_object [ 
+GValue >> setObject: object [
 
-	^ self ffiCall: #(void g_value_set_object (self, gpointer v_object))
+	self ffiCall: #(void g_value_set_object (self, GObject* object))
 ]
 
 { #category : 'accessing' }
