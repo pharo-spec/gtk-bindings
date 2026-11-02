@@ -86,7 +86,7 @@ GQueueIdle >> gTimeoutAddFullHandle: aCallback milliseconds: milliseconds [
 		NULL))
 ]
 
-{ #category : 'adding' }
+{ #category : 'processing' }
 GQueueIdle >> idleAdd: aBlock [
 	| shouldQueueIdle |
 
@@ -172,14 +172,14 @@ GQueueIdle >> processQueue [
 		processing := false.
 		pending := false.
 		shouldScheduleNext := queue isNotEmpty ].
-	
+
 	"if anything entered the queue while processing, enqueue a new idle action"
 	shouldScheduleNext ifTrue: [ self queueIdleAction ] ].
 
 	^ false
 ]
 
-{ #category : 'private' }
+{ #category : 'processing' }
 GQueueIdle >> queueIdleAction [
 	| shouldSchedule |
 
@@ -200,6 +200,7 @@ GQueueIdle >> reset [
 	processMutex critical: [ 
 		queue removeAll.
 		pending := false.
+		processing  := false.
 		mainContext := nil.
 		function := nil ]
 ]

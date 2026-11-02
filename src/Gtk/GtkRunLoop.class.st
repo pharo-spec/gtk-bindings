@@ -76,12 +76,12 @@ GtkRunLoop >> enterSystem: aBlock [
 		ifFalse: [ aBlock value ]
 ]
 
-{ #category : 'deferring - gtk' }
+{ #category : 'running' }
 GtkRunLoop >> forceDefer: aBlock [
 	| sem result |
 
 	self shouldExecuteDirectly ifTrue: [ ^ aBlock value ].
-	
+
 	callerProcess := Processor activeProcess.
 	sem := Semaphore new.
 	mutex critical: [
@@ -157,12 +157,12 @@ GtkRunLoop >> preInstallRunLoop [
 	self cleanUpOldProcesses
 ]
 
-{ #category : 'callback' }
+{ #category : 'testing' }
 GtkRunLoop >> shouldExecuteDirectly [
 
 	^ self isInCallback
 		or: [ self naturalRunner isInGILWorkerContext
-		or: [ 	GQueueIdle uniqueInstance isProcessingQueue ] ]
+		or: [ GQueueIdle uniqueInstance isProcessingQueue ] ]
 ]
 
 { #category : 'private - installing' }

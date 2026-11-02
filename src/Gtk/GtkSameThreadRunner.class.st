@@ -6,12 +6,12 @@ Class {
 	#tag : 'App-Experimental'
 }
 
-{ #category : 'executing' }
+{ #category : 'invoking' }
 GtkSameThreadRunner >> invokeFunction: function withArguments: aCollection [
 
-	logger trace: function functionName. 
+	logger trace: function functionName.
 
-	^ super 
-		invokeFunction: function 
+	^ super
+		invokeFunction: function
 		withArguments: aCollection
 ]
