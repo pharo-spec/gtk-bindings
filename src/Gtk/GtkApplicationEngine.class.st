@@ -137,7 +137,11 @@ GtkApplicationEngine >> install [
 	self isRunning ifTrue: [ self stop ].
 
 	Current := self.
-	
+
+	GGILMainThreadRunner isAvailable
+		ifTrue: [ GGILMainThreadRunner useGlobal ]
+		ifFalse: [ GMainThreadRunner useGlobal ].
+
 	self startEngineSupportsBeforeInitialization.
 	self installGClasses.
 	self ensureApplication.
@@ -172,16 +176,15 @@ GtkApplicationEngine >> isActive [
 
 { #category : 'private' }
 GtkApplicationEngine >> maybeInstallGILWorkerDetachPollFunction [
-	| runner gPoll |
+	| gPoll |
 
 	logger trace.
 
-	runner := gMainThreadRunner.
-	runner isGILWorker ifFalse: [ ^ self ].
+	gMainThreadRunner isGILWorker ifFalse: [ ^ self ].
 
 	logger debug: 'Preparing as GIL hybrid detach policy.'.
 	
-	runner callbackDetachPolicy: #hybrid.
+	gMainThreadRunner callbackDetachPolicy: #hybrid.
 
 	gPoll := ExternalAddress loadSymbol: 'g_poll' from: GLibLibrary.
 	gPoll isNull ifTrue: [ self error: 'Cannot resolve g_poll from GLibLibrary' ].

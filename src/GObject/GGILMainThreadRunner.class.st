@@ -22,7 +22,7 @@ Class {
 }
 
 { #category : 'system startup' }
-GGILMainThreadRunner class >> install [
+GGILMainThreadRunner class >> useGlobal [
 	<script>
 	
 	Smalltalk at: #gMainThreadRunner put: self uniqueInstance

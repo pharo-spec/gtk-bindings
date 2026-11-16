@@ -11,7 +11,8 @@ Class {
 		'pending',
 		'mainContext',
 		'processMutex',
-		'processing'
+		'processing',
+		'processingProcess'
 	],
 	#category : 'GLib-Library',
 	#package : 'GLib',
@@ -112,8 +113,7 @@ GQueueIdle >> invokeAction [
 
 { #category : 'testing' }
 GQueueIdle >> isProcessingQueue [
-
-	^ processing == true
+    ^ processing == true and: [ processingProcess == Processor activeProcess ]
 ]
 
 { #category : 'private' }
@@ -137,29 +137,29 @@ GQueueIdle >> newFunction [
 
 { #category : 'processing' }
 GQueueIdle >> processQueue [
-	| queuedBlocks shouldScheduleNext |
+    | queuedBlocks shouldScheduleNext |
 
-	processMutex critical: [
-		queue ifEmpty: [
-			pending := false.
-			^ false ].
-		queuedBlocks := queue copy.
-		queue removeAll.
-		processing := true ].
+    processMutex critical: [
+        queue ifEmpty: [
+            pending := false.
+            ^ false ].
+        queuedBlocks := queue copy.
+        queue removeAll.
+        processing := true.
+        processingProcess := Processor activeProcess ].
 
-	logger trace: queuedBlocks size.
+    logger trace: queuedBlocks size.
 
-	[ queuedBlocks do: #value  ]
-	ensure: [
-		processMutex critical: [
-		processing := false.
-		pending := false.
-		shouldScheduleNext := queue isNotEmpty ].
+    [ queuedBlocks do: #value ]
+        ensure: [
+            processMutex critical: [
+                processingProcess := nil.
+                processing := false.
+                pending := false.
+                shouldScheduleNext := queue isNotEmpty ].
+            shouldScheduleNext ifTrue: [ self queueIdleAction ] ].
 
-	"if anything entered the queue while processing, enqueue a new idle action"
-	shouldScheduleNext ifTrue: [ self queueIdleAction ] ].
-
-	^ false
+    ^ false
 ]
 
 { #category : 'processing' }
@@ -179,13 +179,13 @@ GQueueIdle >> queueIdleAction [
 
 { #category : 'accessing' }
 GQueueIdle >> reset [
-
-	processMutex critical: [ 
-		queue removeAll.
-		pending := false.
-		processing  := false.
-		mainContext := nil.
-		function := nil ]
+    processMutex critical: [
+        queue removeAll.
+        pending := false.
+        processing := false.
+        processingProcess := nil.
+        mainContext := nil.
+        function := nil ]
 ]
 
 { #category : 'accessing platform' }
