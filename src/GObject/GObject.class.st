@@ -910,7 +910,7 @@ GObject >> signal: signalName connect: callback data: aData destroyData: destroy
 { #category : 'private - signaling' }
 GObject >> signal: aString connectAfter: callback [
 	
-GEngine current registerCallback: callback.
+	GEngine current registerCallback: callback.
 
 	^ self 
 		signal: aString  

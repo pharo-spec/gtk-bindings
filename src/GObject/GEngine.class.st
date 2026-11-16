@@ -190,7 +190,8 @@ GEngine >> registerCallback: aCallback [
 	callbackRegistryMutex critical: [
 		callbackRegistry 
 			at: aCallback thunk asInteger 
-			put: aCallback ]
+			put: aCallback.
+		FFIExternalResourceManager removeResource: aCallback ]
 ]
 
 { #category : 'registry' }
@@ -286,10 +287,13 @@ GEngine >> unregisterCallbackData: aData [
 
 	logger trace: aData.
 
-	callbackRegistryMutex critical: [ 
-		callbackRegistry 
+	callbackRegistryMutex critical: [
+		| callbackToDispose |
+		callbackToDispose := callbackRegistry 
 			removeKey: aData asInteger 
-			ifAbsent: [] ]
+			ifAbsent: [ nil ].
+		callbackToDispose ifNotNil: [ 
+			TFCallback finalizeResourceData: callbackToDispose backendCallback callbackData ] ]
 ]
 
 { #category : 'registry' }
