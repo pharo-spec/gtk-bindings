@@ -41,7 +41,7 @@ GObjectLibrary class >> naturalRunner [
 	
 	^ GEngine current 
 		ifNotNil: [ :anEngine | anEngine naturalRunner ]
-		ifNil: [ GMainThreadRunner uniqueInstance ]
+		ifNil: [gMainThreadRunner ]
 ]
 
 { #category : 'options' }

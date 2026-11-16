@@ -145,7 +145,7 @@ GtkApplicationEngine >> install [
 
 	GApplicationStartAnnouncement emit.
 	"defer in case we have a GIL"
-	GMainThreadRunner uniqueInstance defer: [ 
+	gMainThreadRunner defer: [ 
 		self startEngineSupports.
 		application connectActivate: [ 
 			runLoop running: true.
@@ -156,9 +156,9 @@ GtkApplicationEngine >> install [
 GtkApplicationEngine >> installGClasses [
 
 	TFProcessLocalWorker 
-		use: GMainThreadRunner uniqueInstance
+		use: gMainThreadRunner
 		during: [ 
-			GMainThreadRunner uniqueInstance defer: [  
+			gMainThreadRunner defer: [  
 				(GTClass users flatCollect: #withAllSubclasses) 
 					reject: [ :each | each isTrait or: [ each isAbstract ] ]
 					thenDo: [ :each | each gInstall ] ] ]
@@ -176,7 +176,7 @@ GtkApplicationEngine >> maybeInstallGILWorkerDetachPollFunction [
 
 	logger trace.
 
-	runner := GMainThreadRunner uniqueInstance.
+	runner := gMainThreadRunner.
 	runner isGILWorker ifFalse: [ ^ self ].
 
 	logger debug: 'Preparing as GIL hybrid detach policy.'.

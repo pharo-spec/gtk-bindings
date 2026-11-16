@@ -69,7 +69,7 @@ GApplication >> gRun [
 		parameterTypes: { TFBasicType pointer. TFBasicType sint32. TFBasicType pointer }
 		returnType: TFBasicType sint32.
 		
-	^ GMainThreadRunner uniqueInstance
+	^ gMainThreadRunner
 		invokeDetachableFunction: function
 		withArguments: { self getHandle. 0. ExternalAddress null }
 ]

@@ -103,7 +103,7 @@ GtkApplication >> isRunning [
 GtkApplication >> run [
 	| exitCode |
 
-	TFProcessLocalWorker worker: GMainThreadRunner uniqueInstance.
+	TFProcessLocalWorker worker: gMainThreadRunner.
 	runProcess := Processor activeProcess.
 	^ [ 
 		exitCode := self gRun.

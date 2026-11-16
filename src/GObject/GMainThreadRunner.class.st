@@ -15,11 +15,18 @@ The application engine selects this runner through its run loop, and GTK calls m
 "
 Class {
 	#name : 'GMainThreadRunner',
-	#superclass : 'TFGILMainThreadRunner',
+	#superclass : 'TFMainThreadRunner',
 	#category : 'GObject-Base',
 	#package : 'GObject',
 	#tag : 'Base'
 }
+
+{ #category : 'system startup' }
+GMainThreadRunner class >> install [
+	<script>
+	
+	Smalltalk at: #gMainThreadRunner put: self uniqueInstance
+]
 
 { #category : 'invoking' }
 GMainThreadRunner >> invokeFunction: function withArguments: aCollection [

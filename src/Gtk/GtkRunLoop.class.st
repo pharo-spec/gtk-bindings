@@ -117,7 +117,7 @@ GtkRunLoop >> installRunLoop [
 		ifFalse: [ self error: 'I cannot acquire the main context' ].	
 	
 	runProcess := [
-		TFProcessLocalWorker worker: GMainThreadRunner uniqueInstance. 
+		TFProcessLocalWorker worker: gMainThreadRunner. 
 		[ running ] whileTrue: [ 
 			[ context iteration: true ]
 			on: Error 
@@ -144,7 +144,7 @@ GtkRunLoop >> isRunning [
 { #category : 'accessing' }
 GtkRunLoop >> naturalRunner [
 
-	^ GMainThreadRunner uniqueInstance
+	^ gMainThreadRunner
 ]
 
 { #category : 'running' }
