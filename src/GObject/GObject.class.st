@@ -523,20 +523,12 @@ GObject >> ensureObjectRefAndAutoRelease [
 
 { #category : 'finalization' }
 GObject >> finalize [
-	"when marking for autoRelease, g-objects needs to be freed in a particular way."
+	"Experiment: schedule finalization asynchronously on the GTK idle queue instead of
+	blocking the finalizer process in GRunLoop>>defer:."
 
 	self isValidHandle ifFalse: [ ^ self ].
-	
-	GRunLoop defer: [ 
-		"this does not let me detect zombies, but I am having a crash I want to fix
-		 and it happens when calling isObject that is destroyed (because the type 
-		 check will crash ) :/" 
-		"self isObject 
-			ifTrue: [ 
-				GFinalizeAnnouncement emitTarget: self handle: handle.
-				self objectUnref ]
-			ifFalse: [
-				GZombieAnnouncement emitTarget: self handle: handle ]."
+
+	GRunLoop asyncDefer: [
 		logger trace: handle.
 		GFinalizeAnnouncement emitTarget: self handle: handle.
 		[ self objectUnref ]

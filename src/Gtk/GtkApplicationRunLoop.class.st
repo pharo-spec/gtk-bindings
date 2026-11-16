@@ -35,7 +35,7 @@ GtkApplicationRunLoop >> isRunning [
 { #category : 'accessing' }
 GtkApplicationRunLoop >> naturalRunner [
 
-	^ gtkMainThreadRunner
+	^ GMainThreadRunner uniqueInstance
 ]
 
 { #category : 'accessing' }

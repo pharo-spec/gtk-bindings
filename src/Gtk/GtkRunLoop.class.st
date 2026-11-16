@@ -15,6 +15,12 @@ Class {
 	#tag : 'Application'
 }
 
+{ #category : 'deferring - gtk' }
+GtkRunLoop >> asyncDefer: aBlock [
+
+	GQueueIdle uniqueInstance idleAdd: aBlock
+]
+
 { #category : 'accessing' }
 GtkRunLoop >> callbackEnter [
 
@@ -57,7 +63,7 @@ GtkRunLoop >> cleanUpQueue [
 { #category : 'deferring - gtk' }
 GtkRunLoop >> defer: aBlock [
 
-	^ self isInCallback
+	^ self shouldExecuteDirectly
 		ifTrue: [ aBlock value ]
 		ifFalse: [ self forceDefer: aBlock ]
 ]
@@ -70,21 +76,23 @@ GtkRunLoop >> enterSystem: aBlock [
 		ifFalse: [ aBlock value ]
 ]
 
-{ #category : 'deferring - gtk' }
+{ #category : 'running' }
 GtkRunLoop >> forceDefer: aBlock [
 	| sem result |
 
+	self shouldExecuteDirectly ifTrue: [ ^ aBlock value ].
+
 	callerProcess := Processor activeProcess.
 	sem := Semaphore new.
-	mutex critical: [ 
+	mutex critical: [
 		GQueueIdle uniqueInstance idleAdd: [
 			result := [
-				aBlock 
-					on: Exception 
-					fork: [ :e | 
+				aBlock
+					on: Exception
+					fork: [ :e |
 						logger error: e.
-						e pass ] ] 
-				ensure: [ 
+						e pass ] ]
+				ensure: [
 					sem signal ] ] ].
 	sem wait.
 	callerProcess := nil.
@@ -109,7 +117,7 @@ GtkRunLoop >> installRunLoop [
 		ifFalse: [ self error: 'I cannot acquire the main context' ].	
 	
 	runProcess := [
-		TFProcessLocalWorker worker: TFMainThreadRunner uniqueInstance. 
+		TFProcessLocalWorker worker: GMainThreadRunner uniqueInstance. 
 		[ running ] whileTrue: [ 
 			[ context iteration: true ]
 			on: Error 
@@ -136,7 +144,7 @@ GtkRunLoop >> isRunning [
 { #category : 'accessing' }
 GtkRunLoop >> naturalRunner [
 
-	^ TFMainThreadRunner uniqueInstance
+	^ GMainThreadRunner uniqueInstance
 ]
 
 { #category : 'running' }
@@ -147,6 +155,14 @@ GtkRunLoop >> preInstallRunLoop [
 	self cleanUpQueue.
 	self cleanUpFinalizationRegistry.
 	self cleanUpOldProcesses
+]
+
+{ #category : 'testing' }
+GtkRunLoop >> shouldExecuteDirectly [
+
+	^ self isInCallback
+		or: [ self naturalRunner isInGILWorkerContext
+		or: [ GQueueIdle uniqueInstance isProcessingQueue ] ]
 ]
 
 { #category : 'private - installing' }

@@ -26,6 +26,14 @@ Class {
 	#tag : 'Base'
 }
 
+{ #category : 'deferring - gtk' }
+GRunLoop class >> asyncDefer: aBlock [ 
+
+	^ self current
+		ifNil: [ aBlock fork ]
+		ifNotNil: [ :runLoop | runLoop asyncDefer: aBlock ]
+]
+
 { #category : 'accessing' }
 GRunLoop class >> current [
 
@@ -61,6 +69,12 @@ GRunLoop class >> enterSystem: aBlock [
 GRunLoop class >> forceDefer: aBlock [
 
 	^ self current forceDefer: aBlock
+]
+
+{ #category : 'deferring - gtk' }
+GRunLoop >> asyncDefer: aBlock [
+
+	aBlock fork
 ]
 
 { #category : 'accessing' }
@@ -181,13 +195,14 @@ GRunLoop >> stop [
 	running := false
 ]
 
-{ #category : 'private' }
+{ #category : 'deferring - system' }
 GRunLoop >> systemWorker [
 
 	^ systemWorker ifNil: [
 		systemWorker := TKTWorkerPool new 
 			name: 'GtkToSystem worker';
 			poolMaxSize: 10;
+			priority: Processor userSchedulingPriority;
 			start;
 			yourself ]
 ]

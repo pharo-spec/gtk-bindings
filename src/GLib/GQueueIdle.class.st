@@ -10,7 +10,8 @@ Class {
 		'function',
 		'pending',
 		'mainContext',
-		'processMutex'
+		'processMutex',
+		'processing'
 	],
 	#category : 'GLib-Library',
 	#package : 'GLib',
@@ -56,23 +57,46 @@ GQueueIdle >> gMainContextInvoke: aCallback [
 		NULL))
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
+GQueueIdle >> gMainContextSetPollFunc: aCallback [
+
+	self ffiCall: #(void g_main_context_set_poll_func(
+		GMainContext *mainContext,
+		GCallback aCallback))
+]
+
+{ #category : 'private' }
+GQueueIdle >> gTimeoutAddFullHandle: aCallback milliseconds: milliseconds [
+
+	self ffiCall: #(void g_timeout_add_full(
+		gint 200 "G_PRIORITY_DEFAULT_IDLE",
+		guint milliseconds,
+		GCallback aCallback,
+		NULL,
+		NULL))
+]
+
+{ #category : 'processing' }
 GQueueIdle >> idleAdd: aBlock [
-	
+	| shouldQueueIdle |
+
 	logger trace: aBlock.
 
-	processMutex critical: [ queue add: aBlock ].
-	pending ifFalse: [ 
+	processMutex critical: [
+		queue add: aBlock.
+		shouldQueueIdle := pending not and: [ processing not ] ].
+	shouldQueueIdle ifTrue: [
 		self queueIdleAction ]
 ]
 
 { #category : 'initialization' }
-GQueueIdle >> initialize [ 
+GQueueIdle >> initialize [
 
 	super initialize.
-	processMutex := Mutex new.	
+	processMutex := Mutex new.
 	queue := OrderedCollection new: 500.
-	pending := false
+	pending := false.
+	processing := false
 ]
 
 { #category : 'private' }
@@ -86,6 +110,20 @@ GQueueIdle >> invokeAction [
 	self gMainContextInvoke: function
 ]
 
+{ #category : 'testing' }
+GQueueIdle >> isProcessingQueue [
+
+	^ processing == true
+]
+
+{ #category : 'private' }
+GQueueIdle >> maybeInstallGILDetachPollFunction [
+
+	(Smalltalk commandLine arguments includes: '--gil-callback-detach=hybrid') ifFalse: [ ^ self ].
+	self gMainContextSetPollFunc:
+		(ExternalAddress loadSymbol: 'worker_detaching_g_main_context_poll')
+]
+
 { #category : 'private' }
 GQueueIdle >> newFunction [
 	
@@ -97,37 +135,46 @@ GQueueIdle >> newFunction [
 				ifFalse: [ 0 ] ]
 ]
 
-{ #category : 'private' }
+{ #category : 'processing' }
 GQueueIdle >> processQueue [
-	| processingQueue |
-	
-	processMutex critical: [ 
-		queue ifEmpty: [ ^ false ].
-		processingQueue := queue copy.
+	| queuedBlocks shouldScheduleNext |
+
+	processMutex critical: [
+		queue ifEmpty: [
+			pending := false.
+			^ false ].
+		queuedBlocks := queue copy.
 		queue removeAll.
-		pending := false ].
-	 
-	logger trace: processingQueue size.
-	 
-	processingQueue
-		do: [ :aBlock | aBlock value ].
-		
-	"send a wakeup message to the loop to speed up things"
-	"mainContext wakeup."
-	
+		processing := true ].
+
+	logger trace: queuedBlocks size.
+
+	[ queuedBlocks do: #value  ]
+	ensure: [
+		processMutex critical: [
+		processing := false.
+		pending := false.
+		shouldScheduleNext := queue isNotEmpty ].
+
+	"if anything entered the queue while processing, enqueue a new idle action"
+	shouldScheduleNext ifTrue: [ self queueIdleAction ] ].
+
 	^ false
 ]
 
-{ #category : 'private' }
+{ #category : 'processing' }
 GQueueIdle >> queueIdleAction [
+	| shouldSchedule |
 
-	pending ifTrue: [ ^ self ].
-	queue isEmpty ifTrue: [ ^ self ].
-	
-	pending := true.
-	self ensureMainContext.
-	self ensureFunction.
-	self gIdleAddFull: function
+	processMutex critical: [
+		(pending or: [ queue isEmpty ]) ifTrue: [ ^ self ].
+		pending := true.
+		shouldSchedule := true ].
+
+	shouldSchedule ifTrue: [
+		self ensureMainContext.
+		self ensureFunction.
+		self gIdleAddFull: function ]
 ]
 
 { #category : 'accessing' }
@@ -136,6 +183,7 @@ GQueueIdle >> reset [
 	processMutex critical: [ 
 		queue removeAll.
 		pending := false.
+		processing  := false.
 		mainContext := nil.
 		function := nil ]
 ]
@@ -144,4 +192,13 @@ GQueueIdle >> reset [
 GQueueIdle >> runner [
 
 	^ GtkSameThreadRunner uniqueInstance
+]
+
+{ #category : 'accessing' }
+GQueueIdle >> timeoutAddDetachActivationFor: aRunner milliseconds: milliseconds [
+
+	self ensureMainContext.
+	self
+		gTimeoutAddFullHandle: aRunner primitiveGetActivatePendingGILWorkerDetachInnerAddress
+		milliseconds: milliseconds
 ]
