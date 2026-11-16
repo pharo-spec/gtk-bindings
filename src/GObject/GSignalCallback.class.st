@@ -88,10 +88,17 @@ GSignalCallback >> valueWithArguments: args [
 	 but sometimes...)"
 	| result |
 
-	result := super valueWithArguments: args.
-	linkedCallbacks ifNotNil: [ 
-		linkedCallbacks do: [ :each | 
-			result := each basicValueWithArguments: args ] ].
+	logger trace: args.
+
+	[ 
+		GRunLoop current callbackEnter.
+		result := self basicValueWithArguments: args.	
+		linkedCallbacks ifNotNil: [ 
+			linkedCallbacks do: [ :each | 
+				result := each basicValueWithArguments: args ] ]
+	] 
+	ensure: [ 
+		GRunLoop current callbackLeave ].
 	
 	^ result
 ]
