@@ -14,6 +14,7 @@ Class {
 		'disposeRegistry',
 		'disposeCallback',
 		'finalizeCallbackCallback',
+		'modelDestroyCallback',
 		'callbackRegistry',
 		'callbackRegistryMutex'
 	],
@@ -174,6 +175,18 @@ GEngine >> isRunning [
 GEngine >> isWindowRegistered: aWindow [ 
 
 	^ windowRegistry includes: aWindow
+]
+
+{ #category : 'registry' }
+GEngine >> modelDestroyCallback [
+
+	^ modelDestroyCallback ifNil: [
+		modelDestroyCallback := GCallback
+			signature: #(void (gpointer data))
+			block: [ :data |
+				| callbackAddress |
+				callbackAddress := data asInteger.
+				GRunLoop asyncDefer: [ self unregisterCallbackData: callbackAddress ] ] ]
 ]
 
 { #category : 'accessing' }

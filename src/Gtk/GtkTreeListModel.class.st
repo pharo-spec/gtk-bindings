@@ -16,15 +16,15 @@ Class {
 }
 
 { #category : 'private' }
-GtkTreeListModel class >> gtkTreeListModelNew: root passthrough: passthrough autoexpand: autoexpand createFunction: create_func [
+GtkTreeListModel class >> gtkTreeListModelNew: root passthrough: passthrough autoexpand: autoexpand createFunction: create_func data: user_data destroy: user_destroy [
 
 	self ffiCall: #(GtkTreeListModel* gtk_tree_list_model_new (
 		GListModel* root,
   		gboolean passthrough,
   		gboolean autoexpand,
-  		"GtkTreeListModelCreateModelFunc"GCallback create_func,
-  		NULL,
-  		NULL))
+		"GtkTreeListModelCreateModelFunc"GCallback create_func,
+		gpointer user_data,
+		"GDestroyNotify"GCallback user_destroy))
 ]
 
 { #category : 'instance creation' }
@@ -37,18 +37,21 @@ GtkTreeListModel class >> newRootModel: store [
 
 { #category : 'instance creation' }
 GtkTreeListModel class >> newRootModel: store children: aBlock [
-	| func instance |	
+	| func instance |
 
 	func := GCallback 
 		signature: #(void *(void *item, gpointer user_data)) 
 		block: [ :item :user_data | 
 			aBlock value: item].
 		
-	instance := self 
+	GEngine current registerCallback: func.
+	instance := self
 		gtkTreeListModelNew: store 
 		passthrough: false 
 		autoexpand: false
-		createFunction: func.
+		createFunction: func
+		data: func thunk
+		destroy: GEngine current modelDestroyCallback.
 	instance initializeRootModel: store function: func.
 
 	^ instance
