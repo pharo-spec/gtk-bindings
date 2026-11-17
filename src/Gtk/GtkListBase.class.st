@@ -87,11 +87,11 @@ GtkListBase >> selectionModel: aModel [
 				blockCallback: GSelectionChangedCallback signalName
 				during: [
 					selectionModel := aModel.
-					self setModel: selectionModel ] ]
+					self setModel: aModel ] ]
 		ifNil: [
 			selectionModel := aModel.
-			self setModel: selectionModel ].
-	selectionModel objectUnrefNow.
+			self setModel: aModel ].
+	aModel objectUnrefNow.
 	oldSelectionModel ifNotNil: [ 
 		oldSelectionModel disconnect: GSelectionChangedCallback signalName.
 		oldSelectionModel 
