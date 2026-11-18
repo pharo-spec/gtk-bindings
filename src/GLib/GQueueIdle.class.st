@@ -79,23 +79,15 @@ GQueueIdle >> gTimeoutAddFullHandle: aCallback milliseconds: milliseconds [
 
 { #category : 'processing' }
 GQueueIdle >> idleAdd: aBlock [
-	| shouldQueueIdle |
-
 	logger trace: aBlock.
-
-	processMutex critical: [
-		queue add: aBlock.
-		shouldQueueIdle := pending not and: [ processing not ] ].
-	shouldQueueIdle ifTrue: [
-		self queueIdleAction ]
+	queue nextPut: aBlock.
+	self queueIdleAction
 ]
 
 { #category : 'initialization' }
 GQueueIdle >> initialize [
-
 	super initialize.
-	processMutex := Mutex new.
-	queue := OrderedCollection new: 500.
+	queue := WaitfreeQueue new.
 	pending := false.
 	processing := false
 ]
@@ -124,6 +116,15 @@ GQueueIdle >> maybeInstallGILDetachPollFunction [
 		(ExternalAddress loadSymbol: 'worker_detaching_g_main_context_poll')
 ]
 
+{ #category : 'private - diagnostics' }
+GQueueIdle >> mutexCritical: aBlock label: aLabel [
+	(OSEnvironment current at: 'PULSAR_GIL_LOCK_DIAG' ifAbsent: [ '0' ]) = '1'
+		ifFalse: [ ^ processMutex critical: aBlock ].
+
+	^ [ processMutex critical: aBlock ]
+		ensure: [ self traceMutex: 'unwound' label: aLabel ]
+]
+
 { #category : 'private' }
 GQueueIdle >> newFunction [
 	
@@ -137,55 +138,40 @@ GQueueIdle >> newFunction [
 
 { #category : 'processing' }
 GQueueIdle >> processQueue [
-    | queuedBlocks shouldScheduleNext |
-
-    processMutex critical: [
-        queue ifEmpty: [
-            pending := false.
-            ^ false ].
-        queuedBlocks := queue copy.
-        queue removeAll.
-        processing := true.
-        processingProcess := Processor activeProcess ].
-
-    logger trace: queuedBlocks size.
-
-    [ queuedBlocks do: #value ]
-        ensure: [
-            processMutex critical: [
-                processingProcess := nil.
-                processing := false.
-                pending := false.
-                shouldScheduleNext := queue isNotEmpty ].
-            shouldScheduleNext ifTrue: [ self queueIdleAction ] ].
-
-    ^ false
+	| action processed previousProcessing previousProcess |
+	
+	previousProcessing := processing.
+	previousProcess := processingProcess.
+	processing := true.
+	processingProcess := Processor activeProcess.
+	
+	[	
+		processed := 0.
+	 	[ processed < 500 and: [ (action := queue nextOrNil) notNil ] ]
+		whileTrue: [ 
+			action value. 
+processed := processed + 1 ] ]
+	ensure: [
+		processing := previousProcessing.
+		processingProcess := previousProcess ].
+	
+	^ false
 ]
 
 { #category : 'processing' }
 GQueueIdle >> queueIdleAction [
-	| shouldSchedule |
-
-	processMutex critical: [
-		(pending or: [ queue isEmpty ]) ifTrue: [ ^ self ].
-		pending := true.
-		shouldSchedule := true ].
-
-	shouldSchedule ifTrue: [
-		self ensureMainContext.
-		self ensureFunction.
-		self gIdleAddFull: function ]
+	self ensureFunction.
+	self gIdleAddFull: function
 ]
 
 { #category : 'accessing' }
 GQueueIdle >> reset [
-    processMutex critical: [
-        queue removeAll.
-        pending := false.
-        processing := false.
-        processingProcess := nil.
-        mainContext := nil.
-        function := nil ]
+	queue := WaitfreeQueue new.
+	pending := false.
+	processing := false.
+	processingProcess := nil.
+	mainContext := nil.
+	function := nil
 ]
 
 { #category : 'accessing platform' }

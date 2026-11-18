@@ -76,12 +76,11 @@ GtkRunLoop >> enterSystem: aBlock [
 		ifFalse: [ aBlock value ]
 ]
 
-{ #category : 'running' }
+{ #category : 'private' }
 GtkRunLoop >> forceDefer: aBlock [
 	| sem result |
 
 	self shouldExecuteDirectly ifTrue: [ ^ aBlock value ].
-
 	callerProcess := Processor activeProcess.
 	sem := Semaphore new.
 	mutex critical: [
@@ -92,11 +91,9 @@ GtkRunLoop >> forceDefer: aBlock [
 					fork: [ :e |
 						logger error: e.
 						e pass ] ]
-				ensure: [
-					sem signal ] ] ].
+				ensure: [ sem signal ] ] ].
 	sem wait.
 	callerProcess := nil.
-
 	^ result
 ]
 
