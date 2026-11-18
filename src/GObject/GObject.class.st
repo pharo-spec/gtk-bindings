@@ -291,9 +291,11 @@ GObject >> blockCallbacks: aCollection during: aBlock [
 	"disconnect"
 	matching do: [ :each | self gSignalHandlerBlock: each registerId ].
 	aBlock ensure: [
-		"connect again"
-		matching do: [ :each |
-			self gSignalHandlerUnblock: each registerId ] ]
+		"connect again, this may be in an error so we need to ensure this is 
+		 executed in the event loop thread" 
+		GRunLoop defer: [ 
+			matching do: [ :each |
+				self gSignalHandlerUnblock: each registerId ] ] ]
 ]
 
 { #category : 'accessing' }
