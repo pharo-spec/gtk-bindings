@@ -16,10 +16,27 @@ The application engine selects this runner through its run loop, and GTK calls m
 Class {
 	#name : 'GMainThreadRunner',
 	#superclass : 'TFMainThreadRunner',
+	#classVars : [
+		'WarnOutsideCallback',
+		'WarnOutsideCallbackSession'
+	],
 	#category : 'GObject-Base',
 	#package : 'GObject',
 	#tag : 'Base'
 }
+
+{ #category : 'debugging' }
+GMainThreadRunner class >> shouldWarnOutsideCallback [
+	"Answer whether GTK calls made outside a callback while the run loop is active
+	should be reported. Read once per session from PULSAR_GTK_OUTSIDE_CALLBACK_WARN."
+
+	WarnOutsideCallbackSession == Smalltalk session ifFalse: [
+		WarnOutsideCallback := (OSEnvironment current
+			at: 'PULSAR_GTK_OUTSIDE_CALLBACK_WARN'
+			ifAbsent: [ '0' ]) = '1'.
+		WarnOutsideCallbackSession := Smalltalk session ].
+	^ WarnOutsideCallback
+]
 
 { #category : 'system startup' }
 GMainThreadRunner class >> useGlobal [
@@ -33,13 +50,14 @@ GMainThreadRunner >> invokeFunction: function withArguments: aCollection [
 
 	logger trace: function functionName.
 
-	self flag: #REMOVEME. "This is temporal, and of course imposes some penalties"
-	(GRunLoop current isNotNil
-		and: [ GRunLoop current isRunning
-		and: [ GRunLoop current shouldExecuteDirectly not ] ])
+	GMainThreadRunner shouldWarnOutsideCallback
 		ifTrue: [
-			('WARNING: Attempt to write in main thread outside a callback = ', function functionName) printToStdout.
-			"thisContext printToStdout" ].
+			(GRunLoop current isNotNil
+				and: [ GRunLoop current isRunning
+				and: [ GRunLoop current shouldExecuteDirectly not ] ])
+				ifTrue: [
+					('WARNING: Attempt to write in main thread outside a callback = ', function functionName) printToStdout.
+					thisContext printToStdout ] ].
 
 	^ super
 		invokeFunction: function
