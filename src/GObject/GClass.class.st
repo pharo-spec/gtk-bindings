@@ -323,14 +323,16 @@ GClass >> name: aString [
 
 { #category : 'instance creation' }
 GClass >> new [ 
+	"Never hold the mutex across native calls or #initialize: GTK may run callbacks on the
+	 main thread that look up instances (#findInstance:) while this call is waiting for
+	 that same thread, which deadlocks."
+	| handle instance |
 
-	^ mutex critical: [
-		| handle instance |
-		handle := GObject gObjectNew: self type.
-		instance := targetClass basicNew setHandle: handle.
-		instances at: handle asInteger put: instance.
-		instance initialize. 
-		instance ]
+	handle := GObject gObjectNew: self type.
+	instance := targetClass basicNew setHandle: handle.
+	mutex critical: [ instances at: handle asInteger put: instance ].
+	instance initialize.
+	^ instance
 ]
 
 { #category : 'accessing' }
