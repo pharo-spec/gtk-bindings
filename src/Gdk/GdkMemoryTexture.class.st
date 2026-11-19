@@ -34,19 +34,26 @@ GdkMemoryTexture class >> fromForm: aForm inApplication: anApplication [
 ]
 
 { #category : 'instance creation' }
-GdkMemoryTexture class >> fromSurface: aForm [
-	| bytes |
+GdkMemoryTexture class >> fromSurface: aSurface [
+	| bytes dataPtr |
 
 	logger trace.
-	bytes := GBytes newData: aForm getDataPtr size: aForm privateHeight * aForm stride.
+	aSurface getHandle isNullOrNil
+		ifTrue: [ self error: 'Cannot create a GDK texture from a dead cairo surface' ].
+	dataPtr := aSurface getDataPtr.
+	dataPtr isNullOrNil
+		ifTrue: [ self error: 'Cannot create a GDK texture from a surface without pixel data' ].
+	
+	bytes := GBytes newData: dataPtr size: aSurface privateHeight * aSurface stride.
+	
 	^ [ self 
-			newWidth: aForm width 
-			height: aForm privateHeight
+			newWidth: aSurface width 
+			height: aSurface privateHeight
 			format: GdkMemoryFormat GDK_MEMORY_DEFAULT
 			bytes: bytes
-			stride: aForm stride ]
+			stride: aSurface stride ]
 		ensure: [ 
-			bytes unref ]	
+			bytes unref ]
 ]
 
 { #category : 'private' }

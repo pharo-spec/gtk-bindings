@@ -8,9 +8,16 @@ AthensCairoSurface >> asGdkTexture [
 
 { #category : '*Gtk' }
 AthensCairoSurface >> asUnownedGdkTexture [
-	| bytes |
+	| bytes dataPtr |
+	
 	logger trace.
-	bytes := GBytes newData: self getDataPtr size: self privateHeight * self stride.
+	self getHandle isNullOrNil
+		ifTrue: [ self error: 'Cannot create a GDK texture from a dead cairo surface' ].
+	dataPtr := self getDataPtr.
+	dataPtr isNullOrNil
+		ifTrue: [ self error: 'Cannot create a GDK texture from a surface without pixel data' ].
+	
+	bytes := GBytes newData: dataPtr size: self privateHeight * self stride.
 	^ [ GdkMemoryTexture 
 			newUnownedWidth: self width 
 			height: self privateHeight
