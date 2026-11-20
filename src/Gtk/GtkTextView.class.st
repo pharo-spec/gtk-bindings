@@ -145,7 +145,7 @@ GtkTextView >> getIterLocation: iter to: location [
 		GdkRectangle *location))
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 GtkTextView >> getLineAtY: y iter: target_iter line: line_top [
 
 	self ffiCall: #(void gtk_text_view_get_line_at_y (
@@ -153,6 +153,12 @@ GtkTextView >> getLineAtY: y iter: target_iter line: line_top [
   		GtkTextIter* target_iter,
   		int y,
   		int* line_top))
+]
+
+{ #category : 'testing' }
+GtkTextView >> hasCompletion [
+
+	^ false
 ]
 
 { #category : 'accessing' }
@@ -206,7 +212,7 @@ GtkTextView >> leftMargin: left_margin [
 	self ffiCall: #(void gtk_text_view_set_left_margin (self, gint left_margin))
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 GtkTextView >> lineAtY: y [ 
 	| iter yHolder result |
 	

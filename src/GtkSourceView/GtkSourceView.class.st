@@ -226,6 +226,12 @@ GtkSourceView >> gutterRight [
 	^ gutterRight ifNil: [ gutterRight := self getGutter: GTK_TEXT_WINDOW_RIGHT ]
 ]
 
+{ #category : 'testing' }
+GtkSourceView >> hasCompletion [
+
+	^ true 
+]
+
 { #category : 'accessing' }
 GtkSourceView >> highlightCurrentLine: highlight [
 

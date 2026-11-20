@@ -52,6 +52,11 @@ GtkSourceCompletion >> ffiLibraryName [
 	^ GtkSourceViewLibrary
 ]
 
+{ #category : 'operations' }
+GtkSourceCompletion >> hide [
+	^ self ffiCall: #(void gtk_source_completion_hide (self))
+]
+
 { #category : 'private' }
 GtkSourceCompletion >> keepProvider: provider [
 	
