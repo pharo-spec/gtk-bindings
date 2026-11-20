@@ -38,6 +38,7 @@ GdkMemoryTexture class >> fromSurface: aSurface [
 	| bytes dataPtr |
 
 	logger trace.
+
 	aSurface getHandle isNullOrNil
 		ifTrue: [ self error: 'Cannot create a GDK texture from a dead cairo surface' ].
 	dataPtr := aSurface getDataPtr.
@@ -53,7 +54,7 @@ GdkMemoryTexture class >> fromSurface: aSurface [
 			bytes: bytes
 			stride: aSurface stride ]
 		ensure: [ 
-			bytes unref ]
+			bytes unref ]	
 ]
 
 { #category : 'private' }

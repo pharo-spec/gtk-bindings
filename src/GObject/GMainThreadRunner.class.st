@@ -56,8 +56,9 @@ GMainThreadRunner >> invokeFunction: function withArguments: aCollection [
 				and: [ GRunLoop current isRunning
 				and: [ GRunLoop current shouldExecuteDirectly not ] ])
 				ifTrue: [
-					('WARNING: Attempt to write in main thread outside a callback = ', function functionName) printToStdout.
-					thisContext printToStdout ] ].
+					('=== WARNING: Attempt to write in main thread outside a callback = ', function functionName, ' ===') printToStdout.
+					thisContext printToStdout.
+					'===' printToStdout ] ].
 
 	^ super
 		invokeFunction: function

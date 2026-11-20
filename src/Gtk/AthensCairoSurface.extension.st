@@ -11,7 +11,8 @@ AthensCairoSurface >> asUnownedGdkTexture [
 	| bytes dataPtr |
 	
 	logger trace.
-	self getHandle isNullOrNil
+	
+	self isNullOrNil
 		ifTrue: [ self error: 'Cannot create a GDK texture from a dead cairo surface' ].
 	dataPtr := self getDataPtr.
 	dataPtr isNullOrNil
