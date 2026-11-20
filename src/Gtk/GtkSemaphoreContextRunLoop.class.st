@@ -19,17 +19,20 @@ Class {
 	#tag : 'Application'
 }
 
+{ #category : 'initialization' }
+GtkSemaphoreContextRunLoop >> initialize [
+	super initialize.
+	semaphore := Semaphore new
+]
+
 { #category : 'private' }
 GtkSemaphoreContextRunLoop >> start [
-
 	done := false.
-	semaphore := Semaphore new.
 	semaphore wait
 ]
 
 { #category : 'private' }
 GtkSemaphoreContextRunLoop >> stop [
-
 	done := true.
 	semaphore signal
 ]
