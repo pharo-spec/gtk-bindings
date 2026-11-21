@@ -30,6 +30,19 @@ GFinalizeAnnouncement class >> newTarget: aTarget handle: aHandle [
 		handle: aHandle
 ]
 
+{ #category : 'initialization' }
+GFinalizeAnnouncement >> initialize [
+	"GObject finalizers run inside GTK/GIL callbacks. DateAndTime now asks
+	 the LocalePlugin for the local offset, which calls localtime and can
+	 contend with the VM thread. Use an explicit UTC timestamp instead."
+
+	timestamp := DateAndTime
+		fromSeconds: Time microsecondClockValue // 1000000
+		offset: Duration zero.
+	processId := Processor activeProcess name.
+	properties := Dictionary new
+]
+
 { #category : 'accessing' }
 GFinalizeAnnouncement >> handle [
 	^ handle

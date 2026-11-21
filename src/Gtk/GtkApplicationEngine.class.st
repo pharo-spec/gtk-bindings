@@ -206,6 +206,13 @@ GtkApplicationEngine >> maybeReleaseHoldedApplication [
 ]
 
 { #category : 'accessing' }
+GtkApplicationEngine >> name [
+	^ self applicationClass
+		ifNotNil: [ :aClass | aClass name ]
+		ifNil: [ self class name ]
+]
+
+{ #category : 'accessing' }
 GtkApplicationEngine >> naturalRunner [
 
 	^ runLoop naturalRunner
