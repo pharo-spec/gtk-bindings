@@ -50,10 +50,14 @@ GCallback >> signalName [
 
 { #category : 'evaluating' }
 GCallback >> valueWithArguments: args [
+	"Capture the run loop at entry: the engine may stop during the callback,
+	 and the ensure must not send callbackLeave to nil."
 
+	| runLoop |
 	logger trace: args.
-
-	GRunLoop current callbackEnter.
+	runLoop := GRunLoop current.
+	runLoop ifNil: [ ^ self basicValueWithArguments: args ].
+	runLoop callbackEnter.
 	^ [ self basicValueWithArguments: args ]
-		ensure: [ GRunLoop current callbackLeave ]
+		ensure: [ runLoop callbackLeave ]
 ]

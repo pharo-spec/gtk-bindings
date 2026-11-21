@@ -10,6 +10,15 @@ Class {
 }
 
 { #category : 'accessing' }
+GtkApplicationRunLoop >> callbackEnter [
+	"Execute GTK calls issued from a callback on the GTK thread itself:
+	 they are already on the main thread, so they do not need a GIL handoff
+	 or the callback-return transport."
+	TFProcessLocalWorker worker: GtkSameThreadRunner uniqueInstance.
+	inCallback := true
+]
+
+{ #category : 'accessing' }
 GtkApplicationRunLoop >> engine [
 
 	^ engine

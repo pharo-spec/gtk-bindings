@@ -156,10 +156,11 @@ GtkRunLoop >> preInstallRunLoop [
 
 { #category : 'testing' }
 GtkRunLoop >> shouldExecuteDirectly [
-
-	^ self isInCallback
-		or: [ self naturalRunner isInGILWorkerContext
-		or: [ GQueueIdle uniqueInstance isProcessingQueue ] ]
+	"Only execute directly on the GIL worker thread or in the GQueueIdle process.
+	 A forked process may inherit isInCallback = true from its parent but is not
+	 on the GTK thread; it must defer."
+	^ self naturalRunner isInGILWorkerContext
+		or: [ GQueueIdle uniqueInstance isProcessingQueue ]
 ]
 
 { #category : 'private - installing' }

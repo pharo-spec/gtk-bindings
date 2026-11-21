@@ -92,8 +92,17 @@ GtkWidget class >> widgetDestroy: widget [
 
 { #category : 'accessing - actions' }
 GtkWidget >> actionGroups [
+	"Answer the action groups installed on me.
 
-	^ actionGroups ifNil: [ SmallDictionary new ]
+	 Drop entries whose native group was released or invalidated across an image
+	 save/restore. Keeping a dead entry makes later #insertActionGroup:actions:
+	 reuse it, and g_action_map_add_action crashes on a null action map."
+
+	actionGroups ifNil: [ ^ SmallDictionary new ].
+	actionGroups keys asArray do: [ :each |
+		(actionGroups at: each) isValidHandle ifFalse: [
+			actionGroups removeKey: each ] ].
+	^ actionGroups
 ]
 
 { #category : 'accessing - actions' }

@@ -84,21 +84,19 @@ GSignalCallback >> tfPrintString [
 
 { #category : 'evaluating' }
 GSignalCallback >> valueWithArguments: args [
-	"chain linked callbacks, answer last result (ideally, there are just one callback, 
+	"chain linked callbacks, answer last result (ideally, there are just one callback,
 	 but sometimes...)"
-	| result |
 
+	| result runLoop |
 	logger trace: args.
-
-	[ 
-		GRunLoop current callbackEnter.
-		result := self basicValueWithArguments: args.	
-		linkedCallbacks ifNotNil: [ 
-			linkedCallbacks do: [ :each | 
-				result := each basicValueWithArguments: args ] ]
-	] 
-	ensure: [ 
-		GRunLoop current callbackLeave ].
-	
+	runLoop := GRunLoop current.
+	runLoop ifNil: [ ^ self basicValueWithArguments: args ].
+	[
+		runLoop callbackEnter.
+		result := self basicValueWithArguments: args.
+		linkedCallbacks ifNotNil: [
+			linkedCallbacks do: [ :each |
+				result := each basicValueWithArguments: args ] ] ]
+		ensure: [ runLoop callbackLeave ].
 	^ result
 ]

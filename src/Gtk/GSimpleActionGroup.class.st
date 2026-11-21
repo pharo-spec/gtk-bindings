@@ -38,6 +38,8 @@ GSimpleActionGroup >> actions [
 GSimpleActionGroup >> basicInsert: action [
 	"using correct function"
 
+	self isValidHandle ifFalse: [
+		self error: 'Cannot insert an action into an invalid GSimpleActionGroup' ].
 	self ffiCall: #(void g_action_map_add_action (self, "GAction"GObject* action))
 ]
 
