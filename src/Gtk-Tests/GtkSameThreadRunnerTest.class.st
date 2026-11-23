@@ -7,12 +7,16 @@ Class {
 }
 
 { #category : 'tests' }
-GtkSameThreadRunnerTest >> testForCallbackUsesTheGILCallbackWorker [
+GtkSameThreadRunnerTest >> testForCallbackUsesTheInstalledGILCallbackWorker [
 
-	| callbackRunner |
+	| callbackRunner globalRunner |
 	TFGILMainThreadRunner isAvailable ifFalse: [ ^ self skip ].
+
+	globalRunner := Smalltalk at: #gMainThreadRunner ifAbsent: [ nil ].
+	(globalRunner notNil and: [ globalRunner isKindOf: TFGILMainThreadRunner ])
+		ifFalse: [ ^ self skip ].
 
 	callbackRunner := GtkSameThreadRunner uniqueInstance forCallback.
 	self assert: (callbackRunner isKindOf: TFCallbackWorkerProxy).
-	self assert: callbackRunner ownerRunner == TFGILMainThreadRunner uniqueInstance
+	self assert: callbackRunner ownerRunner == globalRunner
 ]

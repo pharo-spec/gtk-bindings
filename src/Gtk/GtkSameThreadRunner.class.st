@@ -8,13 +8,16 @@ Class {
 
 { #category : 'accessing' }
 GtkSameThreadRunner >> forCallback [
-	"GTK callouts are delivered by the GIL main-thread worker when the VM runs
-	 with --gil-worker, so their callbacks must be delivered by that worker too.
-	 Answer its callback proxy, which owns the callback bookkeeping. Without a
-	 GIL main-thread worker, keep the normal same-thread callback runner."
+	"GTK callouts are delivered by the installed main-thread runner. Use the
+	 global gMainThreadRunner when it is a GIL runner: the GTK engine may install
+	 GGILMainThreadRunner (a TFGILMainThreadRunner subclass) there, and callback
+	 bookkeeping must return to that exact instance. Using the base-class
+	 singleton pushes and pops on different runner stacks."
 
-	TFGILMainThreadRunner isAvailable ifTrue: [
-		^ TFGILMainThreadRunner uniqueInstance forCallback ].
+	| runner |
+	runner := Smalltalk at: #gMainThreadRunner ifAbsent: [ nil ].
+	(runner notNil and: [ runner isKindOf: TFGILMainThreadRunner ])
+		ifTrue: [ ^ runner forCallback ].
 
 	^ super forCallback
 ]
