@@ -26,7 +26,7 @@ Class {
 { #category : 'accessing' }
 GScrollEventCallback class >> signalName [
 
-	^ 'scroll-event'
+	^ 'scroll'
 ]
 
 { #category : 'accessing' }
