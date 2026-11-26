@@ -31,18 +31,21 @@ GTreeListReferenceStore >> index: aNumber [
 GTreeListReferenceStore >> itemAtHandle: itemHandle children: aBlock [
 	| holder storeHandle store item children position |
 	
-	holder := GObject fromHandleUnowned: itemHandle.
-	storeHandle := holder dataAt: 'store'.
-	store := self storeAt: storeHandle.
-	position := (holder dataAt: 'position') asInteger + 1.
-	item := store itemAt: position.
-	
-	children := aBlock value: item.
-	children isEmptyOrNil ifFalse: [ 
-		^ self pushStore: (self class new
-			items: children;
-			path: (store path copyWith: position);
-			yourself) ].
+	[ 
+		holder := GObject fromHandleUnowned: itemHandle.
+		storeHandle := holder dataAt: 'store'.
+		store := self storeAt: storeHandle.
+		position := (holder dataAt: 'position') asInteger + 1.
+		item := store itemAt: position.
+		
+		children := aBlock value: item.
+		children isEmptyOrNil ifFalse: [ 
+			^ self pushStore: (self class new
+				items: children;
+				path: (store path copyWith: position);
+				yourself) ] ]
+	on: Error 
+	fork: [ :e | e pass ].
 
 	^ ExternalAddress null
 ]
