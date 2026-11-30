@@ -92,6 +92,12 @@ GVariant >> getBoolean [
 ]
 
 { #category : 'accessing' }
+GVariant >> getString [
+
+	^ self ffiCall: #(const gchar* g_variant_get_string (self, "gsize* length"NULL))
+]
+
+{ #category : 'accessing' }
 GVariant >> getUint64 [
 
 	^ self ffiCall: #(guint64 g_variant_get_uint64 (self))
