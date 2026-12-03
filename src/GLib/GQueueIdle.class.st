@@ -150,7 +150,8 @@ GQueueIdle >> processQueue [
 	 	[ processed < 500 and: [ (action := queue nextOrNil) notNil ] ]
 		whileTrue: [ 
 			action value. 
-processed := processed + 1 ] ]
+			processed := processed + 1.
+			Processor yield ] ]
 	ensure: [
 		processing := previousProcessing.
 		processingProcess := previousProcess ].
