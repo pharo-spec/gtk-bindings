@@ -65,7 +65,7 @@ GApplication >> gRun [
 	
 	function := TFExternalFunction
 		name: 'g_application_run'
-		moduleName: self ffiLibrary libraryName
+		moduleName: GLibIOLibrary uniqueInstance libraryName
 		parameterTypes: { TFBasicType pointer. TFBasicType sint32. TFBasicType pointer }
 		returnType: TFBasicType sint32.
 		
