@@ -97,7 +97,7 @@ GdkSurface >> positionOfPointer [
 { #category : 'accessing - toplevel' }
 GdkSurface >> state [
 
-	^ self ffiCall: #(#GdkTopLevelState gdk_toplevel_get_state (self))
+	^ self ffiCall: #(GdkTopLevelState gdk_toplevel_get_state (self))
 ]
 
 { #category : 'accessing' }
