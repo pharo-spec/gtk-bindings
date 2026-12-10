@@ -4,6 +4,9 @@ I am the library to GtkSourceView.
 Class {
 	#name : 'GtkSourceViewLibrary',
 	#superclass : 'FFILibrary',
+	#instVars : [
+		'runner'
+	],
 	#pools : [
 		'GObjectTypes'
 	],
@@ -63,7 +66,10 @@ GtkSourceViewLibrary >> minorVersion [
 { #category : 'converting' }
 GtkSourceViewLibrary >> runner [
 	
-	^ GObjectLibrary naturalRunner
+	^ runner ifNil: [ 
+		runner := TFProcessLocalWorker new 
+			defaultWorker: GObjectLibrary naturalRunner;
+			yourself ]
 ]
 
 { #category : 'accessing - platform' }

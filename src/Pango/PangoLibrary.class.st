@@ -4,6 +4,9 @@ I'm a library to add bindings with pango.
 Class {
 	#name : 'PangoLibrary',
 	#superclass : 'FFILibrary',
+	#instVars : [
+		'runner'
+	],
 	#category : 'Pango-Base',
 	#package : 'Pango',
 	#tag : 'Base'
@@ -24,7 +27,10 @@ PangoLibrary >> macLibraryName [
 { #category : 'accessing' }
 PangoLibrary >> runner [
 	
-	^ GObjectLibrary naturalRunner
+	^ runner ifNil: [ 
+		runner := TFProcessLocalWorker new 
+			defaultWorker: GObjectLibrary naturalRunner;
+			yourself ]
 ]
 
 { #category : 'accessing - platform' }

@@ -68,9 +68,10 @@ GObjectLibrary >> macLibraryName [
 { #category : 'accessing' }
 GObjectLibrary >> runner [
 	
-	^ TFProcessLocalWorker new 
-		defaultWorker: self class naturalRunner;
-		yourself
+	^ runner ifNil: [ 
+		runner := TFProcessLocalWorker new 
+			defaultWorker: self class naturalRunner;
+			yourself ]
 ]
 
 { #category : 'accessing - platform' }

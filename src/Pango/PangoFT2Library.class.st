@@ -4,6 +4,9 @@ I'm a library to add bindings with pango-freetype2.
 Class {
 	#name : 'PangoFT2Library',
 	#superclass : 'FFILibrary',
+	#instVars : [
+		'runner'
+	],
 	#category : 'Pango-Base',
 	#package : 'Pango',
 	#tag : 'Base'
@@ -24,7 +27,10 @@ PangoFT2Library >> macLibraryName [
 { #category : 'accessing' }
 PangoFT2Library >> runner [
 	
-	^ GObjectLibrary naturalRunner
+	^ runner ifNil: [ 
+		runner := TFProcessLocalWorker new 
+			defaultWorker: GObjectLibrary naturalRunner;
+			yourself ]
 ]
 
 { #category : 'accessing platform' }
