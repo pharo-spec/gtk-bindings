@@ -39,9 +39,11 @@ GQueueIdle >> ensureMainContext [
 
 { #category : 'private' }
 GQueueIdle >> gIdleAddFull: aCallback [
+	"G_PRIORITY_DEFAULT_IDLE = 200, is the 'default', but it creates problems in Windows.
+	 G_PRIORITY_HIGH_IDLE = 100, is the high priority for idle... and makes Windows work fine. We will try this."
 
 	self ffiCall: #(void g_idle_add_full(
-		gint 200 "G_PRIORITY_DEFAULT_IDLE", 
+		gint 100, 
 		GCallback aCallback, 
 		NULL, 
 		NULL))
