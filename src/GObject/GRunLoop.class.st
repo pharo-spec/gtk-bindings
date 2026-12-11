@@ -49,15 +49,6 @@ GRunLoop class >> defer: aBlock [
 	^ self current defer: aBlock
 ]
 
-{ #category : 'deferring - gtk' }
-GRunLoop class >> delayedDefer: aBlock [ 
-
-	self defer: [ 
-		[ 
-			20 timesRepeat: [ Processor yield. ].
-			aBlock value ] fork ]
-]
-
 { #category : 'deferring - system' }
 GRunLoop class >> enterSystem: aBlock [
 	"Execute in system"
