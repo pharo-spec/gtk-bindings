@@ -35,9 +35,11 @@ GtkGSettingsSchemaSupport >> start [
 { #category : 'visiting' }
 GtkGSettingsSchemaSupport >> visitMacOSX: aPlatform [
 
-	OSEnvironment current 
+	OSEnvironment current
 		at: #GSETTINGS_SCHEMA_DIR
-		put: (FileLocator vmBinary parent parent / 'Resources' / 'glib-2.0' / 'schemas') fullName
+		put: (FileLocator vmBinary parent parent / 'Resources' / 'glib-2.0' / 'schemas') fullName;
+		at: #XDG_DATA_DIRS
+		put: (FileLocator vmBinary parent parent / 'Resources' / 'share') fullName
 ]
 
 { #category : 'visiting' }
