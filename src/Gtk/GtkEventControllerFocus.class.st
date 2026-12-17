@@ -24,9 +24,9 @@ GtkEventControllerFocus >> connectEnter: aBlock [
 
 { #category : 'signaling' }
 GtkEventControllerFocus >> connectLeave: aBlock [
-	"aBlock receives zero arguments"
+	"aBlock receives one optional event argument."
 
-	(GFocusEnterEventCallback do: aBlock) connectTo: self
+	(GFocusLeaveEventCallback do: aBlock) connectTo: self
 ]
 
 { #category : 'testing' }
